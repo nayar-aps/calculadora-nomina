@@ -1,0 +1,31 @@
+{
+  "anio": 2026,
+  "actualizado": "2026-05-21",
+  "fuente": "Anexo 8 RMF 2026 (DOF 28/12/2025); UMA 2026 (INEGI, DOF 09/01/2026); Decreto del subsidio para el empleo 2026 (DOF 31/12/2025).",
+  "isr": [
+    { "li": 0.01,      "cf": 0.00,      "pct": 1.92 },
+    { "li": 844.60,    "cf": 16.22,     "pct": 6.40 },
+    { "li": 7168.52,   "cf": 420.95,    "pct": 10.88 },
+    { "li": 12598.03,  "cf": 1011.68,   "pct": 16.00 },
+    { "li": 14644.65,  "cf": 1339.14,   "pct": 17.92 },
+    { "li": 17533.65,  "cf": 1856.84,   "pct": 21.36 },
+    { "li": 35362.84,  "cf": 5665.16,   "pct": 23.52 },
+    { "li": 55736.69,  "cf": 10457.09,  "pct": 30.00 },
+    { "li": 106410.51, "cf": 25659.23,  "pct": 32.00 },
+    { "li": 141880.67, "cf": 37009.69,  "pct": 34.00 },
+    { "li": 425642.00, "cf": 133488.54, "pct": 35.00 }
+  ],
+  "umaDiaria": 117.31,
+  "diasMes": 30.4,
+  "subsidioMonto": 536.22,
+  "subsidioLimite": 11492.66,
+  "imss": {
+    "pExcedente": 0.40,
+    "umaExcedente": 3,
+    "pDinero": 0.25,
+    "pGastosMed": 0.375,
+    "pInvVida": 0.625,
+    "pCesVejez": 1.125,
+    "topeUMA": 25
+  }
+}

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Nómina — Neto y Bruto (México)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💵</text></svg>">
+<style>
+  :root{
+    --bg:#eef1f4; --card:#ffffff; --ink:#1e2a32; --muted:#6b7787;
+    --accent:#0f766e; --accent-d:#0b5650; --accent-soft:#e6f3f1;
+    --line:#e4e9ee; --shadow:0 10px 30px rgba(20,40,50,.08);
+    --danger:#b4453a; --warn:#9a6510;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    padding:24px 14px 60px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:660px;margin:0 auto}
+  .num{font-variant-numeric:tabular-nums}
+
+  header{
+    background:linear-gradient(135deg,#0f766e,#0b5650);
+    color:#fff;border-radius:18px 18px 0 0;padding:26px 26px 22px;
+  }
+  header h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
+  header p{opacity:.85;font-size:.92rem;margin-top:3px}
+
+  .card{
+    background:var(--card);border-radius:0 0 18px 18px;
+    box-shadow:var(--shadow);padding:22px 24px 22px;
+  }
+
+  .tabs{display:flex;gap:8px;background:#f1f4f6;padding:5px;border-radius:12px;margin-bottom:22px}
+  .tab{
+    flex:1;border:0;background:transparent;cursor:pointer;
+    padding:11px 8px;border-radius:9px;font:inherit;font-weight:600;
+    font-size:.92rem;color:var(--muted);transition:.15s;
+  }
+  .tab.active{background:#fff;color:var(--accent-d);box-shadow:0 2px 6px rgba(20,40,50,.10)}
+
+  label.field-label{display:block;font-weight:600;font-size:.95rem;margin-bottom:8px}
+  .input-row{display:flex;gap:10px;flex-wrap:wrap}
+  .money-input{position:relative;flex:1;min-width:180px}
+  .money-input span{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    color:var(--muted);font-size:1.25rem;font-weight:600;pointer-events:none;
+  }
+  .money-input input{
+    width:100%;font:inherit;font-size:1.5rem;font-weight:700;
+    padding:13px 14px 13px 32px;border:1.5px solid var(--line);
+    border-radius:11px;color:var(--ink);
+  }
+  .money-input input:focus{outline:0;border-color:var(--accent)}
+  select{
+    font:inherit;font-size:1rem;font-weight:600;padding:0 14px;
+    border:1.5px solid var(--line);border-radius:11px;background:#fff;
+    color:var(--ink);cursor:pointer;
+  }
+  select:focus{outline:0;border-color:var(--accent)}
+
+  .result{
+    margin-top:20px;background:var(--accent-soft);
+    border:1.5px solid #cfe6e2;border-radius:14px;padding:20px;text-align:center;
+  }
+  .result .rlabel{font-size:.9rem;font-weight:600;color:var(--accent-d);text-transform:uppercase;letter-spacing:.04em}
+  .result .rbig{font-size:2.5rem;font-weight:800;color:var(--accent-d);letter-spacing:-.02em;margin:2px 0}
+  .result .rsub{font-size:.9rem;color:var(--muted)}
+  .result .rsub b{color:var(--ink)}
+  .result.empty{background:#f6f8f9;border-color:var(--line)}
+  .result.empty .rbig{color:#c2ccd2;font-size:1.7rem}
+  .copy-btn{
+    margin-top:10px;border:1px solid #bcdbd6;background:#fff;color:var(--accent-d);
+    font:inherit;font-size:.82rem;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;
+  }
+  .copy-btn:hover{background:var(--accent-soft)}
+
+  .breakdown{margin-top:22px}
+  .breakdown h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px}
+  .brow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:.97rem}
+  .brow .val{font-weight:600}
+  .brow.minus .val{color:var(--danger)}
+  .brow.total{border-bottom:0;border-top:2px solid var(--ink);margin-top:4px;padding-top:12px;font-size:1.15rem;font-weight:800}
+  .brow.subtot{border-bottom:0;font-weight:700}
+  .brow.subtot .lbl{color:var(--muted)}
+
+  details.detail{margin-top:14px}
+  details.detail>summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--accent-d);padding:6px 0}
+  .detail-body{font-size:.9rem;padding:6px 0 2px}
+  .drow{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted)}
+  .drow .dval{color:var(--ink);font-weight:600}
+  .drow.indent .dlbl{padding-left:16px}
+  .drow.strong .dlbl,.drow.strong .dval{color:var(--ink);font-weight:700}
+  .drow.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:8px}
+
+  .note{
+    font-size:.84rem;color:var(--warn);background:#fdf6e9;border:1px solid #f0e0bd;
+    border-radius:9px;padding:9px 12px;margin-top:14px;
+  }
+
+  .status-line{
+    display:flex;align-items:center;gap:9px;font-size:.85rem;color:var(--muted);
+    margin-top:20px;padding-top:14px;border-top:1px solid var(--line);
+  }
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;background:#c2ccd2}
+  .dot.ok{background:#15a34a}
+  .dot.warn{background:#d97706}
+  .dot.cache{background:#0f766e}
+  .dot.idle{background:#c2ccd2}
+  #statusText{flex:1}
+  .status-refresh{
+    border:1px solid var(--line);background:#fff;color:var(--accent-d);cursor:pointer;
+    width:30px;height:30px;border-radius:8px;font-size:1rem;flex:none;line-height:1;
+  }
+  .status-refresh:hover{background:var(--accent-soft)}
+  .status-refresh:active{transform:rotate(90deg)}
+
+  details.config{
+    margin-top:16px;background:var(--card);border-radius:14px;
+    box-shadow:var(--shadow);padding:4px 22px;
+  }
+  details.config>summary{
+    cursor:pointer;font-weight:700;font-size:.98rem;padding:16px 0;list-style:none;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  details.config>summary::-webkit-details-marker{display:none}
+  details.config>summary::after{content:"▾";color:var(--muted);transition:.2s}
+  details.config[open]>summary::after{transform:rotate(180deg)}
+  .config-body{padding-bottom:20px}
+  .config-intro{
+    font-size:.86rem;color:var(--accent-d);background:var(--accent-soft);
+    border-radius:9px;padding:10px 12px;margin-bottom:16px;
+  }
+  .cfg-section-title{font-size:.8rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.04em;color:var(--accent-d);margin:18px 0 8px}
+  .cfg-field{display:flex;flex-direction:column;gap:4px}
+  .cfg-field label{font-size:.85rem;font-weight:600}
+  .cfg-field input{
+    font:inherit;font-size:.98rem;padding:9px 11px;border:1.5px solid var(--line);
+    border-radius:8px;max-width:200px;
+  }
+  .cfg-field input:focus{outline:0;border-color:var(--accent)}
+  .cfg-field small{font-size:.8rem;color:var(--muted)}
+
+  .fv-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;
+    border-bottom:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+  .fv-row b{color:var(--ink)}
+  details.isr-ro-wrap{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+  details.isr-ro-wrap>summary{cursor:pointer;font-size:.85rem;font-weight:600;padding:11px 0;color:var(--accent-d)}
+  table.isr-ro{width:100%;border-collapse:collapse;font-size:.8rem;margin-bottom:12px}
+  table.isr-ro th{text-align:right;color:var(--muted);font-weight:600;padding:6px 6px;font-size:.74rem;border-bottom:1px solid var(--line)}
+  table.isr-ro th:first-child{text-align:left}
+  table.isr-ro td{padding:5px 6px;text-align:right;border-bottom:1px solid #f0f3f5}
+  .fv-fuente{font-size:.78rem;color:var(--muted);margin-top:10px;font-style:italic}
+
+  footer{font-size:.8rem;color:var(--muted);margin-top:18px;padding:0 6px;line-height:1.55}
+  footer b{color:var(--ink)}
+  footer p+p{margin-top:8px}
+
+  @media(max-width:540px){
+    body{padding:14px 8px 50px}
+    header,.card{padding-left:18px;padding-right:18px}
+    .result .rbig{font-size:2rem}
+    select{padding:11px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Calculadora de Nómina</h1>
+    <p>Sueldo neto y bruto · México · ISR + IMSS + subsidio</p>
+  </header>
+
+  <div class="card">
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tab-nb">Bruto a partir del neto</button>
+      <button class="tab" id="tab-bn">Neto a partir del bruto</button>
+    </div>
+
+    <label class="field-label" id="inputLabel" for="amount">¿Cuánto quieres que reciba NETO?</label>
+    <div class="input-row">
+      <div class="money-input">
+        <span>$</span>
+        <input id="amount" type="text" inputmode="decimal" placeholder="5,000.00" autocomplete="off">
+      </div>
+      <select id="periodo" aria-label="Periodo de pago">
+        <option value="mensual">Mensual</option>
+        <option value="quincenal">Quincenal</option>
+        <option value="semanal">Semanal</option>
+      </select>
+    </div>
+
+    <div class="result empty" id="result">
+      <div class="rlabel" id="resultLabel">Sueldo bruto necesario</div>
+      <div class="rbig num" id="resultBig">—</div>
+      <div class="rsub" id="resultSub">Ingresa un monto para calcular.</div>
+      <button class="copy-btn" id="copyBtn" hidden>Copiar</button>
+    </div>
+
+    <div id="breakdownBox"></div>
+
+    <div class="status-line">
+      <span class="dot idle" id="statusDot"></span>
+      <span id="statusText">Cargando tablas fiscales…</span>
+      <button class="status-refresh" id="btnUpdate" title="Buscar actualización" aria-label="Buscar actualización">&#8635;</button>
+    </div>
+
+  </div>
+
+  <details class="config" id="config">
+    <summary>Tablas fiscales y configuración</summary>
+    <div class="config-body">
+      <p class="config-intro">
+        Las tablas de ISR, UMA y subsidio se descargan automáticamente desde internet cada vez
+        que abres la app, y un agente programado las actualiza cada año. No necesitas editarlas.
+      </p>
+
+      <div class="cfg-section-title">Ajuste de tu empresa</div>
+      <div class="cfg-field">
+        <label for="cfg-factorIntegracion">Factor de integración del SBC</label>
+        <input id="cfg-factorIntegracion" type="number" step="0.0001" min="1">
+        <small>El SBC (base del IMSS) = sueldo × factor. Con prestaciones de ley del primer
+        año es ≈ 1.0493. Déjalo en 1.0000 para calcular el IMSS sobre el sueldo tal cual.</small>
+      </div>
+
+      <div class="cfg-section-title">Tablas fiscales vigentes</div>
+      <div id="fiscalView"></div>
+    </div>
+  </details>
+
+  <footer>
+    <p><b>Actualización automática:</b> las tablas de ISR, UMA y subsidio se descargan desde internet
+    al abrir la app; un agente programado las refresca cada año. El indicador al pie de la calculadora
+    muestra qué tablas están cargadas. Sin conexión, la app usa la última copia guardada.</p>
+    <p><b>Aviso:</b> esta herramienta entrega una estimación. El cálculo real de nómina puede variar por
+    percepciones gravadas y exentas, otras deducciones, los días del periodo y el factor de integración
+    del SBC. El subsidio para el empleo solo disminuye el ISR; no se entrega en efectivo. Verifica con tu contador.</p>
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   ORIGEN DE LAS TABLAS FISCALES EN LÍNEA
+   Tras publicar el proyecto en GitHub, cambia GH_USER por tu
+   usuario de GitHub. El agente programado actualiza el archivo
+   tablas-fiscales.json en ese repositorio cada año.
+   ============================================================ */
+const GH_USER = "TU_USUARIO";
+const GH_REPO = "calculadora-nomina";
+const DATA_URL = "https://raw.githubusercontent.com/" + GH_USER + "/" + GH_REPO + "/main/tablas-fiscales.json";
+
+/* Tablas incluidas en la app: respaldo cuando no hay internet ni copia guardada. */
+const EMBEDDED = {
+  anio: 2026,
+  actualizado: "2026-05-21",
+  fuente: "Anexo 8 RMF 2026; UMA 2026 (INEGI); Decreto del subsidio para el empleo 2026.",
+  isr: [
+    {li:0.01,       cf:0.00,      pct:1.92},
+    {li:844.60,     cf:16.22,     pct:6.40},
+    {li:7168.52,    cf:420.95,    pct:10.88},
+    {li:12598.03,   cf:1011.68,   pct:16.00},
+    {li:14644.65,   cf:1339.14,   pct:17.92},
+    {li:17533.65,   cf:1856.84,   pct:21.36},
+    {li:35362.84,   cf:5665.16,   pct:23.52},
+    {li:55736.69,   cf:10457.09,  pct:30.00},
+    {li:106410.51,  cf:25659.23,  pct:32.00},
+    {li:141880.67,  cf:37009.69,  pct:34.00},
+    {li:425642.00,  cf:133488.54, pct:35.00}
+  ],
+  umaDiaria: 117.31,
+  diasMes: 30.4,
+  subsidioMonto: 536.22,
+  subsidioLimite: 11492.66,
+  imss: {
+    pExcedente:0.40, umaExcedente:3, pDinero:0.25, pGastosMed:0.375,
+    pInvVida:0.625, pCesVejez:1.125, topeUMA:25
+  }
+};
+
+const PERIODOS = {
+  mensual:   {label:"mensual",   aMes:1},
+  quincenal: {label:"quincenal", aMes:2},
+  semanal:   {label:"semanal",   aMes:52/12}
+};
+
+const FISCAL_KEY = "calcNomina.fiscal.v2";
+const USER_KEY   = "calcNomina.user.v2";
+const UI_KEY     = "calcNomina.ui.v2";
+
+let fiscal, userCfg, ui, cfg, origen = "incluido";
+
+/* ---------- validación ---------- */
+function validFiscal(f){
+  return !!f && Array.isArray(f.isr) && f.isr.length > 0
+    && f.isr.every(r => r && isFinite(r.li) && isFinite(r.cf) && isFinite(r.pct))
+    && isFinite(f.umaDiaria) && f.umaDiaria > 0
+    && isFinite(f.diasMes) && f.diasMes > 0
+    && isFinite(f.subsidioMonto) && isFinite(f.subsidioLimite)
+    && !!f.imss
+    && isFinite(f.imss.pExcedente) && isFinite(f.imss.umaExcedente)
+    && isFinite(f.imss.pDinero) && isFinite(f.imss.pGastosMed)
+    && isFinite(f.imss.pInvVida) && isFinite(f.imss.pCesVejez)
+    && isFinite(f.imss.topeUMA);
+}
+
+/* ---------- persistencia ---------- */
+function loadFiscalCache(){
+  try{ const r = JSON.parse(localStorage.getItem(FISCAL_KEY)); if(validFiscal(r)) return r; }catch(e){}
+  return null;
+}
+function saveFiscalCache(f){ try{ localStorage.setItem(FISCAL_KEY, JSON.stringify(f)); }catch(e){} }
+function loadUserCfg(){
+  try{ const r = JSON.parse(localStorage.getItem(USER_KEY)); if(r && isFinite(r.factorIntegracion) && r.factorIntegracion>0) return r; }catch(e){}
+  return {factorIntegracion:1.0};
+}
+function saveUserCfg(){ try{ localStorage.setItem(USER_KEY, JSON.stringify(userCfg)); }catch(e){} }
+function loadUi(){
+  try{ const r = JSON.parse(localStorage.getItem(UI_KEY)); if(r) return r; }catch(e){}
+  return {modo:"netoABruto", periodo:"mensual", monto:""};
+}
+function saveUi(){ try{ localStorage.setItem(UI_KEY, JSON.stringify(ui)); }catch(e){} }
+
+function applyFiscal(f){
+  fiscal = f;
+  cfg = Object.assign({}, f, {factorIntegracion: userCfg.factorIntegracion});
+}
+
+/* ---------- utilidades ---------- */
+const mxn = new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt = n => mxn.format(isFinite(n)?n:0);
+const round2 = n => Math.round((n+Number.EPSILON)*100)/100;
+const $ = id => document.getElementById(id);
+function parseMoney(str){
+  if(str==null) return NaN;
+  const clean = String(str).replace(/[^0-9.]/g,"");
+  if(clean==="") return NaN;
+  return parseFloat(clean);
+}
+function fmtFecha(iso){
+  if(!iso || typeof iso!=="string") return "—";
+  const p = iso.split("-");
+  return p.length===3 ? p[2]+"/"+p[1]+"/"+p[0] : iso;
+}
+function copyText(text, done){
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); done();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  }else{ fallback(); }
+}
+
+/* ---------- cálculo fiscal (base mensual) ---------- */
+function umaMensual(){ return cfg.umaDiaria * cfg.diasMes; }
+
+function calcISR(baseMes){
+  if(baseMes<=0) return 0;
+  const t = cfg.isr;
+  let row = t[0];
+  for(let i=0;i<t.length;i++){ if(baseMes>=t[i].li) row=t[i]; else break; }
+  return row.cf + (baseMes-row.li)*row.pct/100;
+}
+function calcSubsidio(sueldoMes){
+  return sueldoMes<=cfg.subsidioLimite ? cfg.subsidioMonto : 0;
+}
+function calcIMSS(sueldoMes){
+  const um = umaMensual();
+  const sbc = Math.min(sueldoMes*cfg.factorIntegracion, cfg.imss.topeUMA*um);
+  const exc = Math.max(0, sbc - cfg.imss.umaExcedente*um) * cfg.imss.pExcedente/100;
+  const din = sbc * cfg.imss.pDinero/100;
+  const gmp = sbc * cfg.imss.pGastosMed/100;
+  const iv  = sbc * cfg.imss.pInvVida/100;
+  const cv  = sbc * cfg.imss.pCesVejez/100;
+  const enfMat = exc + din + gmp;
+  return {sbc, exc, din, gmp, invVida:iv, cesVej:cv, enfMat, total:enfMat+iv+cv};
+}
+function desglose(brutoMes){
+  const isrCausado = calcISR(brutoMes);
+  const subsidio   = calcSubsidio(brutoMes);
+  const isrRetenido = Math.max(0, isrCausado - subsidio);
+  const subsidioAplicado = Math.min(isrCausado, subsidio);
+  const imss = calcIMSS(brutoMes);
+  const neto = brutoMes - isrRetenido - imss.total;
+  return {bruto:brutoMes, isrCausado, subsidio, subsidioAplicado, isrRetenido, imss, neto};
+}
+function brutoDesdeNeto(netoObj){
+  if(netoObj<=0) return 0;
+  const T = cfg.subsidioLimite;
+  const netoEnT = desglose(T).neto;
+  let lo, hi;
+  if(netoObj<=netoEnT){ lo=0; hi=T; }
+  else { lo=T; hi=Math.max(T*2, netoObj*3); }
+  let guard=0;
+  while(desglose(hi).neto<netoObj && guard<80){ hi*=2; guard++; }
+  for(let i=0;i<160;i++){
+    const mid=(lo+hi)/2;
+    if(desglose(mid).neto<netoObj) lo=mid; else hi=mid;
+  }
+  return Math.ceil(hi*100)/100;
+}
+
+/* ---------- render del resultado ---------- */
+function subApl_lt_disp(d){
+  return round2(d.subsidioAplicado) < round2(d.subsidio) - 0.005;
+}
+
+function render(){
+  const per = PERIODOS[ui.periodo];
+  const enInverso = ui.modo==="netoABruto";
+
+  $("inputLabel").textContent = enInverso
+    ? "¿Cuánto quieres que reciba NETO?"
+    : "¿Cuál es el sueldo BRUTO?";
+  $("resultLabel").textContent = enInverso ? "Sueldo bruto necesario" : "Sueldo neto";
+
+  const monto = parseMoney(ui.monto);
+  const box = $("breakdownBox");
+  const result = $("result");
+
+  if(!isFinite(monto) || monto<=0){
+    result.className = "result empty";
+    $("resultBig").textContent = "—";
+    $("resultSub").textContent = "Ingresa un monto para calcular.";
+    $("copyBtn").hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+
+  const montoMes = monto * per.aMes;
+  let brutoMes, d;
+  if(enInverso){
+    brutoMes = brutoDesdeNeto(montoMes);
+    d = desglose(brutoMes);
+  }else{
+    brutoMes = montoMes;
+    d = desglose(brutoMes);
+  }
+
+  const f = per.aMes;
+  const bruto      = round2(d.bruto/f);
+  const isrRet     = round2(d.isrRetenido/f);
+  const imssTot    = round2(d.imss.total/f);
+  const totalDed   = round2(isrRet + imssTot);
+  const neto       = round2(bruto - totalDed);
+  const isrCausado = round2(d.isrCausado/f);
+  const subsidio   = round2(d.subsidio/f);
+  const subsApl    = round2(d.subsidioAplicado/f);
+  const sbc        = round2(d.imss.sbc/f);
+  const enfMat     = round2(d.imss.enfMat/f);
+  const invVida    = round2(d.imss.invVida/f);
+  const cesVej     = round2(d.imss.cesVej/f);
+  const cargaEf    = bruto>0 ? (bruto-neto)/bruto*100 : 0;
+
+  result.className = "result";
+  const principal = enInverso ? bruto : neto;
+  $("resultBig").textContent = fmt(principal);
+
+  let sub = "";
+  if(ui.periodo!=="mensual"){
+    const mensual = enInverso ? d.bruto : d.neto;
+    sub += "Equivale a <b>"+fmt(round2(mensual))+"</b> mensual<br>";
+  }
+  if(enInverso){
+    sub += "Con este bruto, el neto resultante es <b>"+fmt(neto)+"</b>";
+    const objetivo = round2(monto);
+    if(Math.abs(neto-objetivo)>=0.01) sub += " (objetivo: "+fmt(objetivo)+")";
+  }else{
+    sub += "A partir de un bruto de <b>"+fmt(bruto)+"</b>";
+  }
+  $("resultSub").innerHTML = sub;
+
+  const copyBtn = $("copyBtn");
+  const copyLabel = "Copiar " + (enInverso ? "bruto" : "neto");
+  copyBtn.hidden = false;
+  copyBtn.textContent = copyLabel;
+  copyBtn.onclick = () => copyText(principal.toFixed(2), () => {
+    copyBtn.textContent = "¡Copiado!";
+    setTimeout(() => { copyBtn.textContent = copyLabel; }, 1400);
+  });
+
+  const pl = ui.periodo==="mensual" ? "" : ' <span style="color:var(--muted);font-weight:400">('+per.label+')</span>';
+  const subsidioNota = (subsidio>0 && subApl_lt_disp(d))
+    ? '<div class="note">El subsidio disponible es '+fmt(subsidio)+', pero solo se aplican '
+      +fmt(subsApl)+' porque únicamente disminuye el ISR. El excedente no se entrega al trabajador.</div>'
+    : "";
+
+  box.innerHTML =
+    '<div class="breakdown">'
+    + '<h3>Desglose'+pl+'</h3>'
+    + '<div class="brow"><span class="lbl">Sueldo bruto</span><span class="val num">'+fmt(bruto)+'</span></div>'
+    + '<div class="brow minus"><span class="lbl">ISR retenido</span><span class="val num">− '+fmt(isrRet)+'</span></div>'
+    + '<div class="brow minus"><span class="lbl">IMSS (cuotas del trabajador)</span><span class="val num">− '+fmt(imssTot)+'</span></div>'
+    + '<div class="brow subtot"><span class="lbl">Total de deducciones</span><span class="val num">− '+fmt(totalDed)+'</span></div>'
+    + '<div class="brow total"><span class="lbl">Sueldo neto</span><span class="val num">'+fmt(neto)+'</span></div>'
+    + '</div>'
+    + subsidioNota
+    + '<details class="detail"><summary>Ver detalle del cálculo</summary><div class="detail-body">'
+    + '<div class="drow"><span class="dlbl">ISR causado (tarifa Art. 96 LISR)</span><span class="dval num">'+fmt(isrCausado)+'</span></div>'
+    + '<div class="drow"><span class="dlbl">(−) Subsidio para el empleo aplicado</span><span class="dval num">'+fmt(subsApl)+'</span></div>'
+    + '<div class="drow strong"><span class="dlbl">= ISR retenido</span><span class="dval num">'+fmt(isrRet)+'</span></div>'
+    + '<div class="drow sep"><span class="dlbl">Base de cotización IMSS (SBC)</span><span class="dval num">'+fmt(sbc)+'</span></div>'
+    + '<div class="drow indent"><span class="dlbl">Enfermedad y maternidad</span><span class="dval num">'+fmt(enfMat)+'</span></div>'
+    + '<div class="drow indent"><span class="dlbl">Invalidez y vida</span><span class="dval num">'+fmt(invVida)+'</span></div>'
+    + '<div class="drow indent"><span class="dlbl">Cesantía en edad avanzada y vejez</span><span class="dval num">'+fmt(cesVej)+'</span></div>'
+    + '<div class="drow strong"><span class="dlbl">= IMSS del trabajador</span><span class="dval num">'+fmt(imssTot)+'</span></div>'
+    + '<div class="drow sep strong"><span class="dlbl">Carga fiscal efectiva</span><span class="dval num">'+cargaEf.toFixed(2)+' %</span></div>'
+    + '</div></details>';
+}
+
+/* ---------- estado de las tablas ---------- */
+function renderStatus(){
+  const dot = $("statusDot"), txt = $("statusText");
+  const f = fiscal || EMBEDDED;
+  const base = "Tablas " + f.anio + " · actualizadas el " + fmtFecha(f.actualizado);
+  if(origen==="buscando"){ dot.className="dot idle"; txt.textContent="Buscando actualización…"; return; }
+  if(origen==="linea"){ dot.className="dot ok";    txt.textContent = base + " · en línea"; }
+  else if(origen==="cache"){ dot.className="dot cache"; txt.textContent = base + " · copia guardada"; }
+  else if(origen==="error"){ dot.className="dot warn"; txt.textContent = base + " · sin conexión"; }
+  else { dot.className="dot idle"; txt.textContent = base + " · incluidas en la app"; }
+}
+
+async function fetchTablas(){
+  if(GH_USER==="TU_USUARIO"){ renderStatus(); return; }
+  origen = "buscando"; renderStatus();
+  try{
+    const ctrl = new AbortController();
+    const t = setTimeout(()=>ctrl.abort(), 8000);
+    const res = await fetch(DATA_URL, {cache:"no-store", signal:ctrl.signal});
+    clearTimeout(t);
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data = await res.json();
+    if(!validFiscal(data)) throw new Error("formato inválido");
+    saveFiscalCache(data);
+    applyFiscal(data);
+    origen = "linea";
+    renderConfig(); render();
+  }catch(e){
+    origen = "error";
+  }
+  renderStatus();
+}
+
+/* ---------- configuración ---------- */
+function renderConfig(){
+  $("cfg-factorIntegracion").value = userCfg.factorIntegracion;
+  const f = fiscal;
+  const um = f.umaDiaria * f.diasMes;
+  const rows = f.isr.map((r,i) => {
+    const next = f.isr[i+1];
+    const ls = next ? fmt(next.li-0.01) : "y más";
+    return '<tr><td class="num">'+fmt(r.li)+'</td><td class="num">'+ls
+      +'</td><td class="num">'+fmt(r.cf)+'</td><td class="num">'+r.pct.toFixed(2)+'%</td></tr>';
+  }).join("");
+  $("fiscalView").innerHTML =
+      '<div class="fv-row"><span>UMA diaria</span><b class="num">'+fmt(f.umaDiaria)+'</b></div>'
+    + '<div class="fv-row"><span>UMA mensual (× '+f.diasMes+' días)</span><b class="num">'+fmt(um)+'</b></div>'
+    + '<div class="fv-row"><span>Subsidio para el empleo (mensual)</span><b class="num">'+fmt(f.subsidioMonto)+'</b></div>'
+    + '<div class="fv-row"><span>Ingreso mensual máximo con subsidio</span><b class="num">'+fmt(f.subsidioLimite)+'</b></div>'
+    + '<div class="fv-row"><span>IMSS · prestaciones en dinero</span><b class="num">'+f.imss.pDinero+'%</b></div>'
+    + '<div class="fv-row"><span>IMSS · gastos médicos pensionados</span><b class="num">'+f.imss.pGastosMed+'%</b></div>'
+    + '<div class="fv-row"><span>IMSS · invalidez y vida</span><b class="num">'+f.imss.pInvVida+'%</b></div>'
+    + '<div class="fv-row"><span>IMSS · cesantía y vejez</span><b class="num">'+f.imss.pCesVejez+'%</b></div>'
+    + '<div class="fv-row"><span>IMSS · excedente (rebasa '+f.imss.umaExcedente+' UMA)</span><b class="num">'+f.imss.pExcedente+'%</b></div>'
+    + '<div class="fv-row"><span>Tope del SBC</span><b class="num">'+f.imss.topeUMA+' UMA</b></div>'
+    + '<details class="isr-ro-wrap"><summary>Tarifa de ISR mensual (Art. 96 LISR)</summary>'
+    + '<table class="isr-ro"><thead><tr><th>Límite inferior</th><th>Límite superior</th>'
+    + '<th>Cuota fija</th><th>% exc.</th></tr></thead><tbody>'+rows+'</tbody></table></details>'
+    + '<p class="fv-fuente">Fuente: '+(f.fuente||"—")+'</p>';
+}
+
+/* ---------- eventos ---------- */
+function setModo(modo){
+  ui.modo = modo;
+  $("tab-nb").classList.toggle("active", modo==="netoABruto");
+  $("tab-bn").classList.toggle("active", modo==="brutoANeto");
+  saveUi(); render();
+}
+function formatAmountInput(){
+  const v = parseMoney($("amount").value);
+  if(isFinite(v)){
+    $("amount").value = new Intl.NumberFormat("es-MX",{minimumFractionDigits:0,maximumFractionDigits:2}).format(v);
+  }
+}
+
+function init(){
+  userCfg = loadUserCfg();
+  ui = loadUi();
+  const cache = loadFiscalCache();
+  if(cache){ applyFiscal(cache); origen = "cache"; }
+  else { applyFiscal(EMBEDDED); origen = "incluido"; }
+
+  $("amount").value = ui.monto || "";
+  $("periodo").value = ui.periodo || "mensual";
+  setModo(ui.modo || "netoABruto");
+
+  $("tab-nb").addEventListener("click", () => setModo("netoABruto"));
+  $("tab-bn").addEventListener("click", () => setModo("brutoANeto"));
+  $("amount").addEventListener("input", () => { ui.monto = $("amount").value; saveUi(); render(); });
+  $("amount").addEventListener("blur", formatAmountInput);
+  $("amount").addEventListener("focus", () => $("amount").select());
+  $("periodo").addEventListener("change", () => { ui.periodo = $("periodo").value; saveUi(); render(); });
+  $("cfg-factorIntegracion").addEventListener("input", () => {
+    const v = parseFloat($("cfg-factorIntegracion").value);
+    if(isFinite(v) && v>0){ userCfg.factorIntegracion = v; cfg.factorIntegracion = v; saveUserCfg(); render(); }
+  });
+  $("btnUpdate").addEventListener("click", fetchTablas);
+
+  renderConfig();
+  render();
+  renderStatus();
+  fetchTablas();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
