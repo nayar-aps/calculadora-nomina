@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de Nómina — Neto y Bruto (México)</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💵</text></svg>">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nómina">
 <style>
   :root{
     --bg:#eef1f4; --card:#ffffff; --ink:#1e2a32; --muted:#6b7787;
@@ -247,15 +254,10 @@
 <script>
 "use strict";
 
-/* ============================================================
-   ORIGEN DE LAS TABLAS FISCALES EN LÍNEA
-   Tras publicar el proyecto en GitHub, cambia GH_USER por tu
-   usuario de GitHub. El agente programado actualiza el archivo
-   tablas-fiscales.json en ese repositorio cada año.
-   ============================================================ */
-const GH_USER = "TU_USUARIO";
-const GH_REPO = "calculadora-nomina";
-const DATA_URL = "https://raw.githubusercontent.com/" + GH_USER + "/" + GH_REPO + "/main/tablas-fiscales.json";
+/* La app descarga las tablas del mismo origen donde está alojada
+   (GitHub Pages). El service worker las cachea para uso sin conexión,
+   y un agente programado actualiza tablas-fiscales.json cada año. */
+const DATA_URL = "./tablas-fiscales.json";
 
 /* Tablas incluidas en la app: respaldo cuando no hay internet ni copia guardada. */
 const EMBEDDED = {
@@ -532,7 +534,6 @@ function renderStatus(){
 }
 
 async function fetchTablas(){
-  if(GH_USER==="TU_USUARIO"){ renderStatus(); return; }
   origen = "buscando"; renderStatus();
   try{
     const ctrl = new AbortController();
@@ -624,6 +625,12 @@ function init(){
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW falló:", err));
+  });
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,34 @@
+{
+  "name": "Calculadora de Nómina",
+  "short_name": "Nómina",
+  "description": "Calcula sueldo neto y bruto para México con ISR, IMSS y subsidio al empleo. Tablas fiscales con actualización automática.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "categories": ["finance", "productivity", "business"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
+}
